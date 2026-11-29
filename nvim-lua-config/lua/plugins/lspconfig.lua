@@ -19,6 +19,9 @@ local function setupLsp()
         }
     )
 
+    -- Show color hints in little square near color declaration
+    vim.lsp.document_color.enable(true, nil, {style = 'virtual', })
+
     local telescope = require('telescope.builtin')
 
     vim.api.nvim_create_autocmd('LspAttach', {
