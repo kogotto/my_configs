@@ -1,3 +1,39 @@
+local function cmpMappings(cmp, luaSnip)
+    return cmp.mapping.preset.insert({
+        ['<C-k>'] = cmp.mapping.select_prev_item(), -- previous suggestion
+        ['<C-j>'] = cmp.mapping.select_next_item(), -- next suggestion
+        ['<C-b>'] = cmp.mapping.scroll_docs(-4),    -- scroll preview up
+        ['<C-f>'] = cmp.mapping.scroll_docs(4),     -- scroll preview down
+        ['<C-Space>'] = cmp.mapping.complete(),     -- show completion suggestions
+        ['<C-e>'] = cmp.mapping.abort(),            -- close completion window
+        ['<CR>'] = cmp.mapping.confirm({ select = false }),
+        ['<Tab>'] = cmp.mapping(
+            function(fallback)
+                if cmp.visible() then
+                    cmp.select_next_item()
+                elseif luaSnip.expand_or_locally_jumpable() then
+                    luaSnip.expand_or_jump()
+                else
+                    fallback()
+                end
+            end,
+            {'i', 's'}
+        ),
+        ['<S-Tab>'] = cmp.mapping(
+            function(fallback)
+                if cmp.visible() then
+                    cmp.select_prev_item()
+                elseif luaSnip.locally_jumpable(-1) then
+                    luaSnip.jump(-1)
+                else
+                    fallback()
+                end
+            end,
+            {'i', 's'}
+        ),
+    })
+end
+
 return {
     'hrsh7th/nvim-cmp',
 
@@ -30,39 +66,7 @@ return {
                     luaSnip.lsp_expand(args.body)
                 end,
             },
-            mapping = cmp.mapping.preset.insert({
-                ['<C-k>'] = cmp.mapping.select_prev_item(), -- previous suggestion
-                ['<C-j>'] = cmp.mapping.select_next_item(), -- next suggestion
-                ['<C-b>'] = cmp.mapping.scroll_docs(-4),    -- scroll preview up
-                ['<C-f>'] = cmp.mapping.scroll_docs(4),     -- scroll preview down
-                ['<C-Space>'] = cmp.mapping.complete(),     -- show completion suggestions
-                ['<C-e>'] = cmp.mapping.abort(),            -- close completion window
-                ['<CR>'] = cmp.mapping.confirm({ select = false }),
-                ['<Tab>'] = cmp.mapping(
-                    function(fallback)
-                        if cmp.visible() then
-                            cmp.select_next_item()
-                        elseif luaSnip.expand_or_locally_jumpable() then
-                            luaSnip.expand_or_jump()
-                        else
-                            fallback()
-                        end
-                    end,
-                    {'i', 's'}
-                ),
-                ['<S-Tab>'] = cmp.mapping(
-                    function(fallback)
-                        if cmp.visible() then
-                            cmp.select_prev_item()
-                        elseif luaSnip.locally_jumpable(-1) then
-                            luaSnip.jump(-1)
-                        else
-                            fallback()
-                        end
-                    end,
-                    {'i', 's'}
-                ),
-            }),
+            mapping = cmpMappings(cmp, luaSnip),
             sources = cmp.config.sources({
                 { name = 'nvim_lsp'},
                 { name = 'luasnip'},
