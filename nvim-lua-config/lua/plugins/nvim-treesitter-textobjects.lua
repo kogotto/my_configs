@@ -1,3 +1,103 @@
+local function Entry(query, desc)
+    return {
+        query = query,
+        desc = desc,
+    }
+end
+
+local textObjects = {
+    af = Entry('@function.outer', 'All function'),
+    ['if'] = Entry('@function.inner', 'Function body'),
+    ac = Entry('@class.outer', 'All class'),
+    ic = Entry('@class.inner', 'Class body'),
+    aa = Entry('@parameter.outer', 'Parameter with delimeter'),
+    ia = Entry('@parameter.inner', 'Parameter name'),
+    as = Entry('@statement.outer', 'Statement'),
+    ab = Entry('@block.outer', 'All block'),
+    ib = Entry('@block.inner', 'Inner block')
+}
+
+local function setSelectMappings(setKeymap)
+    local select = require('nvim-treesitter-textobjects.select')
+
+    for key, entry in pairs(textObjects) do
+        setKeymap(
+            {'x', 'o'},
+            key,
+            function()
+                select.select_textobject(entry.query, 'textobjects')
+            end,
+            entry.desc
+        )
+    end
+end
+
+local function setMoveMappings(setKeymap)
+    local move = require('nvim-treesitter-textobjects.move')
+
+    setKeymap(
+        {'n', 'x', 'o'},
+        ']m',
+        function()
+            move.goto_next_start('@function.outer', 'textobjects')
+        end,
+        'Go to next function start'
+    )
+    setKeymap(
+        {'n', 'x', 'o'},
+        ']M',
+        function()
+            move.goto_next_end('@function.outer', 'textobjects')
+        end,
+        'Go to next function end'
+    )
+    setKeymap(
+        {'n', 'x', 'o'},
+        '[m',
+        function()
+            move.goto_previous_start('@function.outer', 'textobjects')
+        end,
+        'Go to previous function start'
+    )
+    setKeymap(
+        {'n', 'x', 'o'},
+        '[M',
+        function()
+            move.goto_previous_end('@function.outer', 'textobjects')
+        end,
+        'Go to previous function end'
+    )
+end
+
+local function setSwapMappings(setKeymap)
+    local swap = require('nvim-treesitter-textobjects.swap')
+
+    setKeymap(
+        'n',
+        '<leader>a',
+        function()
+            swap.swap_next('@parameter.inner')
+        end,
+        'Swap parameter with next one'
+    )
+    setKeymap(
+        'n',
+        '<leader>A',
+        function()
+            swap.swap_previous('@parameter.inner')
+        end,
+        'Swap parameter with previous one'
+    )
+end
+
+local function setMappings()
+    local setKeymap = require('core.keymap').global()
+
+    setSelectMappings(setKeymap)
+    setMoveMappings(setKeymap)
+    setSwapMappings(setKeymap)
+end
+
 local function configTreesitterObjects()
     local tsto = require('nvim-treesitter-textobjects')
     tsto.setup({
@@ -9,43 +109,7 @@ local function configTreesitterObjects()
         },
     })
 
-    local select = require('nvim-treesitter-textobjects.select')
-    for key, query in pairs({
-        af = '@function.outer',
-        ['if'] = '@function.inner',
-        ac = '@class.outer',
-        ic = '@class.inner',
-        aa = '@parameter.outer',
-        ia = '@parameter.inner',
-        as = '@statement.outer',
-        ab = '@block.outer',
-    }) do
-        vim.keymap.set({'x', 'o'}, key, function()
-            select.select_textobject(query, 'textobjects')
-        end)
-    end
-
-    local move = require('nvim-treesitter-textobjects.move')
-    vim.keymap.set({'n', 'x', 'o'}, ']m', function()
-        move.goto_next_start('@function.outer', 'textobjects')
-    end)
-    vim.keymap.set({'n', 'x', 'o'}, ']M', function()
-        move.goto_next_end('@function.outer', 'textobjects')
-    end)
-    vim.keymap.set({'n', 'x', 'o'}, '[m', function()
-        move.goto_previous_start('@function.outer', 'textobjects')
-    end)
-    vim.keymap.set({'n', 'x', 'o'}, '[M', function()
-        move.goto_previous_end('@function.outer', 'textobjects')
-    end)
-
-    local swap = require('nvim-treesitter-textobjects.swap')
-    vim.keymap.set('n', '<leader>a', function()
-        swap.swap_next('@parameter.inner')
-    end)
-    vim.keymap.set('n', '<leader>A', function()
-        swap.swap_previous('@parameter.inner')
-    end)
+    setMappings()
 end
 
 return {
