@@ -1,18 +1,5 @@
 local function setupLsp()
     vim.lsp.config(
-        'pyright',
-        {
-            settings = {
-                python = {
-                    analysis = {
-                        typeCheckingMode = 'off',
-                    }
-                }
-            }
-        }
-    )
-
-    vim.lsp.config(
         '*',
         {
             capabilities = require('cmp_nvim_lsp').default_capabilities(),
