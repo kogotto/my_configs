@@ -1,3 +1,39 @@
+local function cmpMappings(cmp, luaSnip)
+    return cmp.mapping.preset.insert({
+        ['<C-k>'] = cmp.mapping.select_prev_item(), -- previous suggestion
+        ['<C-j>'] = cmp.mapping.select_next_item(), -- next suggestion
+        ['<C-b>'] = cmp.mapping.scroll_docs(-4),    -- scroll preview up
+        ['<C-f>'] = cmp.mapping.scroll_docs(4),     -- scroll preview down
+        ['<C-Space>'] = cmp.mapping.complete(),     -- show completion suggestions
+        ['<C-e>'] = cmp.mapping.abort(),            -- close completion window
+        ['<CR>'] = cmp.mapping.confirm({ select = false }),
+        ['<Tab>'] = cmp.mapping(
+            function(fallback)
+                if cmp.visible() then
+                    cmp.select_next_item()
+                elseif luaSnip.expand_or_locally_jumpable() then
+                    luaSnip.expand_or_jump()
+                else
+                    fallback()
+                end
+            end,
+            {'i', 's'}
+        ),
+        ['<S-Tab>'] = cmp.mapping(
+            function(fallback)
+                if cmp.visible() then
+                    cmp.select_prev_item()
+                elseif luaSnip.locally_jumpable(-1) then
+                    luaSnip.jump(-1)
+                else
+                    fallback()
+                end
+            end,
+            {'i', 's'}
+        ),
+    })
+end
+
 return {
     'hrsh7th/nvim-cmp',
 
@@ -6,30 +42,34 @@ return {
         'hrsh7th/cmp-buffer',
         'hrsh7th/cmp-nvim-lsp',
 
+        'L3MON4D3/LuaSnip',
+        'saadparwaiz1/cmp_luasnip',
+
         'onsails/lspkind.nvim',
     },
 
     config = function()
         -- Completion menu appearance
-        vim.opt.completeopt = "menu,menuone,noselect"
+        vim.opt.completeopt = 'menu,menuone,noselect'
         vim.o.winborder = 'double'
+
         local lspkind = require('lspkind')
         lspkind.init({})
 
+        local luaSnip = require('luasnip')
+        require('luasnip.loaders.from_vscode').lazy_load()
+
         local cmp = require('cmp')
         cmp.setup({
-            mapping = cmp.mapping.preset.insert({
-                ["<C-k>"] = cmp.mapping.select_prev_item(), -- previous suggestion
-                ["<C-j>"] = cmp.mapping.select_next_item(), -- next suggestion
-                ["<Tab>"] = cmp.mapping.select_next_item(), -- next suggestion
-                ["<C-b>"] = cmp.mapping.scroll_docs(-4),    -- scroll preview up
-                ["<C-f>"] = cmp.mapping.scroll_docs(4),     -- scroll preview down
-                ["<C-Space>"] = cmp.mapping.complete(),     -- show completion suggestions
-                ["<C-e>"] = cmp.mapping.abort(),            -- close completion window
-                ["<CR>"] = cmp.mapping.confirm({ select = false }),
-            }),
+            snippet = {
+                expand = function(args)
+                    luaSnip.lsp_expand(args.body)
+                end,
+            },
+            mapping = cmpMappings(cmp, luaSnip),
             sources = cmp.config.sources({
                 { name = 'nvim_lsp'},
+                { name = 'luasnip'},
                 { name = 'path' },
                 { name = 'buffer' },
             }),
@@ -44,8 +84,9 @@ return {
                     show_labelDetails = true,
                     menu = {
                         nvim_lsp = '[LSP] ',
-                        buffer = '[Buf] ',
+                        luasnip = '[Snip]',
                         path = '[Path] ',
+                        buffer = '[Buf] ',
                     },
                 }),
             },
