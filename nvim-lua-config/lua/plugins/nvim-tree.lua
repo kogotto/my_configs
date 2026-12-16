@@ -93,7 +93,8 @@ return {
             },
         })
 
-        vim.keymap.set('n', '<leader>o', ':NvimTreeToggle<CR>')
-        vim.keymap.set('n', '<leader>j', toggleNvimTree)
+        local setKeymap = require('core.keymap').global()
+        setKeymap('n', '<leader>o', ':NvimTreeToggle<CR>', 'Open nvim-tree')
+        setKeymap('n', '<leader>j', toggleNvimTree, 'Toggle nvim-tree')
     end,
 }
