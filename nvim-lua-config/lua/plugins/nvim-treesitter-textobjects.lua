@@ -67,6 +67,38 @@ local function setMoveMappings(setKeymap)
         end,
         'Go to previous function end'
     )
+    setKeymap(
+        {'n', 'x', 'o'},
+        ']c',
+        function()
+            move.goto_next_start('@class.outer', 'textobjects')
+        end,
+        'Go to next class start'
+    )
+    setKeymap(
+        {'n', 'x', 'o'},
+        '[c',
+        function()
+            move.goto_previous_start('@class.outer', 'textobjects')
+        end,
+        'Go to previous class start'
+    )
+    setKeymap(
+        {'n', 'x', 'o'},
+        ']C',
+        function()
+            move.goto_next_end('@class.outer', 'textobjects')
+        end,
+        'Go to next class end'
+    )
+    setKeymap(
+        {'n', 'x', 'o'},
+        '[C',
+        function()
+            move.goto_previous_end('@class.outer', 'textobjects')
+        end,
+        'Go to previous class end'
+    )
 end
 
 local function setSwapMappings(setKeymap)
