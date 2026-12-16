@@ -8,7 +8,7 @@ return {
         },
         words = {
             enabled = true,
-            debounce = 0,
+            debounce = 10,
             notify_jump = true,
         },
         notify = {
@@ -34,7 +34,7 @@ return {
             animate = {
                 duration = {
                     step = 15,
-                    total = 150,
+                    total = 300,
                 },
             },
         },
